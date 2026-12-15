@@ -1,0 +1,6 @@
+numpy==2.5.5
+torch==2.15.0
+transformers==5.27.1
+tyro==1.0.17
+matplotlib==3.11.2
+pytest==9.2.0
