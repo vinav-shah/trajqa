@@ -44,19 +44,29 @@ A `trajqa.py` run is about 50 min on an M4 Pro and about 20 on an A10G. `regress
 
 Overdamped Langevin dynamics in a double well, reduced units (friction and $k_B$ are 1). $T$ is temperature, $h$ is the barrier height.
 
-$$dx = -U'(x)\,dt + \sqrt{2T}\,dW, \qquad U(x) = h\,(x^2-1)^2 \tag{1}$$
+```math
+dx = -U'(x)\,dt + \sqrt{2T}\,dW, \qquad U(x) = h\,(x^2-1)^2 \qquad (1)
+```
 
 integrated with Euler-Maruyama,
 
-$$x_{n+1} = x_n - U'(x_n)\,\delta t + \sqrt{2T\,\delta t}\;\xi_n \tag{2}$$
+```math
+x_{n+1} = x_n - U'(x_n)\,\delta t + \sqrt{2T\,\delta t}\;\xi_n \qquad (2)
+```
 
 Three textbook results that the simulator has to reproduce, each one a test in `test_physics.py`:
 
-$$p(x) \propto e^{-U(x)/T} \tag{3}$$
+```math
+p(x) \propto e^{-U(x)/T} \qquad (3)
+```
 
-$$\langle \Delta x^2 \rangle \approx 2T\,\Delta t \quad \text{for } \Delta t \ll 1/(8h) \tag{4}$$
+```math
+\langle \Delta x^2 \rangle \approx 2T\,\Delta t \quad \text{for } \Delta t \ll 1/(8h) \qquad (4)
+```
 
-$$k = \frac{\sqrt{U''(1)\,|U''(0)|}}{2\pi}\,e^{-h/T} = \frac{2\sqrt2\,h}{\pi}\,e^{-h/T} \tag{5}$$
+```math
+k = \frac{\sqrt{U''(1)\,|U''(0)|}}{2\pi}\,e^{-h/T} = \frac{2\sqrt2\,h}{\pi}\,e^{-h/T} \qquad (5)
+```
 
 The histogram test passes to 0.02 in density (the peaks are at 0.71). The diffusion test passes to 3% at a lag of one integration step. The measured crossing rate is 7-8% below Kramers at $h/T$ = 3, 4, 5, which is fine for a formula that assumes a high barrier.
 
@@ -66,8 +76,8 @@ The reason this setup is interesting: (3) only depends on $h/T$, and (4) only de
 
 | question | label | answers |
 |---|---|---|
-| How many times did it cross the barrier? | transitions between $x<-0.5$ and $x>0.5$ | 0 ... 9, "10 or more" |
-| What fraction of time was spent in the left well? | mean of $(x<0)$, nearest tenth | 0.0 ... 1.0 |
+| How many times did it cross the barrier? | transitions between $x \lt -0.5$ and $x \gt 0.5$ | 0 ... 9, "10 or more" |
+| What fraction of time was spent in the left well? | mean of $(x \lt 0)$, nearest tenth | 0.0 ... 1.0 |
 | What was the temperature? | $T$ in 4 bins over [0.4, 1.2] | 0.5, 0.7, 0.9, 1.1 |
 | What was the barrier height? | $h$ in 5 bins over [1, 3] | 1.2, 1.6, 2.0, 2.4, 2.8 |
 
@@ -79,11 +89,15 @@ For crossings, counting sign changes of $x$ doesn't work because the particle re
 
 Write $V(x) = (x^2-1)^2$ so $U = hV$. Integrating by parts against (3) gives $\langle U'^2\rangle = T\langle U''\rangle$, so
 
-$$r = \frac{h}{T} = \frac{\langle V''\rangle}{\langle V'^2\rangle} \tag{6}$$
+```math
+r = \frac{h}{T} = \frac{\langle V''\rangle}{\langle V'^2\rangle} \qquad (6)
+```
 
 from positions alone. For $T$, the naive $\langle\Delta x^2\rangle / 2\Delta t$ is 3-8% low at $\Delta t = 0.01$ because the particle gets pulled back toward the well bottom during the lag. Expanding the stationary mean squared increment to third order in $\Delta t$:
 
-$$\langle\Delta x^2\rangle = 2T\Delta t\left[1 - \tfrac12 (rT\Delta t)\langle V''\rangle + \tfrac16 (rT\Delta t)^2\langle V''^2\rangle\right] \tag{7}$$
+```math
+\langle\Delta x^2\rangle = 2T\Delta t\left[1 - \tfrac12 (rT\Delta t)\langle V''\rangle + \tfrac16 (rT\Delta t)^2\langle V''^2\rangle\right] \qquad (7)
+```
 
 which I solve for $T$ by fixed-point iteration, and then $h = rT$ (8).
 
